@@ -1,40 +1,45 @@
-local player = game.Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local ScreenGui = Instance.new("ScreenGui")
+local Button = Instance.new("TextButton")
 
-local screenGui = Instance.new("ScreenGui")
-screenGui.ResetOnSpawn = false
-screenGui.Parent = playerGui
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
 
-local button = Instance.new("TextButton")
-button.Size = UDim2.new(0, 200, 0, 50)
-button.Text = "Stam"
-button.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
-button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.Active = true
-button.Draggable = true
-button.Parent = screenGui
+Button.Parent = ScreenGui
+Button.BackgroundColor3 = Color3.fromRGB(255, 255, 204) -- pastel yellow
+Button.Position = UDim2.new(0.4, 0, 0.4, 0)
+Button.Size = UDim2.new(0, 120, 0, 50)
+Button.Font = Enum.Font.SourceSans
+Button.Text = "Stam"
+Button.TextColor3 = Color3.new(0, 0, 0)
+Button.TextSize = 24
+Button.Active = true
+Button.Draggable = true
 
-local savedPos = player:GetAttribute("ButtonPos")
-if savedPos then
-	button.Position = UDim2.new(savedPos.X.Scale, savedPos.X.Offset, savedPos.Y.Scale, savedPos.Y.Offset)
-else
-	button.Position = UDim2.new(0.5, -100, 0.5, -25)
-end
+local debounce = false
 
-button:GetPropertyChangedSignal("Position"):Connect(function()
-	player:SetAttribute("ButtonPos", {
-		X = {Scale = button.Position.X.Scale, Offset = button.Position.X.Offset},
-		Y = {Scale = button.Position.Y.Scale, Offset = button.Position.Y.Offset}
-	})
-end)
+Button.MouseButton1Click:Connect(function()
+	if debounce then return end
+	debounce = true
 
-button.MouseButton1Click:Connect(function()
-	local oldColor = button.BackgroundColor3
-	button.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+	Button.BackgroundColor3 = Color3.fromRGB(204, 153, 255) -- pastel purple
 
 	local Sprinting = game:GetService("ReplicatedStorage").Systems.Character.Game.Sprinting
 	local m = require(Sprinting)
 	m.MaxStamina = 110
+	m.StaminaGain = 35
+	m.StaminaLoss = 10
+	m.SprintSpeed = 27.25
+
+	getgenv().WalkspeedOverride = 110  
+	getgenv().VoidRush = 115  
+	getgenv().SecondVoidRush = 165  
+	getgenv().GuestCharge = 105  
+
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/XQZ-official/XQZscripts/refs/heads/main/VroomVroomV2.txt'))()
+
+	task.wait(0.5)
+	Button.BackgroundColor3 = Color3.fromRGB(255, 255, 204) -- back to pastel yellow
+	debounce = false
+end)	m.MaxStamina = 110
 	m.StaminaGain = 35
 	m.StaminaLoss = 10
 	m.SprintSpeed = 27.25
