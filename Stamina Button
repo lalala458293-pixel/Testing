@@ -1,0 +1,44 @@
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 200, 0, 50)
+button.Text = "Stam"
+button.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Active = true
+button.Draggable = true
+button.Parent = screenGui
+
+local savedPos = player:GetAttribute("ButtonPos")
+if savedPos then
+	button.Position = UDim2.new(savedPos.X.Scale, savedPos.X.Offset, savedPos.Y.Scale, savedPos.Y.Offset)
+else
+	button.Position = UDim2.new(0.5, -100, 0.5, -25)
+end
+
+button:GetPropertyChangedSignal("Position"):Connect(function()
+	player:SetAttribute("ButtonPos", {
+		X = {Scale = button.Position.X.Scale, Offset = button.Position.X.Offset},
+		Y = {Scale = button.Position.Y.Scale, Offset = button.Position.Y.Offset}
+	})
+end)
+
+button.MouseButton1Click:Connect(function()
+	local oldColor = button.BackgroundColor3
+	button.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+
+	local Sprinting = game:GetService("ReplicatedStorage").Systems.Character.Game.Sprinting
+	local m = require(Sprinting)
+	m.MaxStamina = 110
+	m.StaminaGain = 35
+	m.StaminaLoss = 10
+	m.SprintSpeed = 27.25
+
+	task.wait(0.5)
+	button.BackgroundColor3 = oldColor
+end)
